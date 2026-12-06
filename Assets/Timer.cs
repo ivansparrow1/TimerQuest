@@ -8,16 +8,17 @@ public class Timer : MonoBehaviour
     [SerializeField] private float _timer = 0f;
     [SerializeField] private TextMeshProUGUI _text;
 
+    private readonly int _onOrTurnOffClick = 0;
     private Coroutine  _resultTimer;
 
     private void Update()
     {
-        MouseClick();
+        OnOrTurnOff();
     }
 
-    private void MouseClick()
+    private void OnOrTurnOff()
     {
-        if(Input.GetMouseButtonDown(0))
+        if(Input.GetMouseButtonDown(_onOrTurnOffClick))
         {
             if(_resultTimer == null)
             {
@@ -32,14 +33,15 @@ public class Timer : MonoBehaviour
     }
     public IEnumerator Secundamer()
     {
-        while(true)
+        WaitForSeconds waitTimer = new WaitForSeconds(_timePause);
+
+        while (enabled)
         {
-             yield return new WaitForSeconds(_timePause);
+             yield return waitTimer;
              float timerPlus = 1f;
              _timer += timerPlus;
              _text.text = _timer.ToString();
              Debug.Log("Добавил 1 секунду за время 0.5 сек"); 
         }
-      
     }
 }
