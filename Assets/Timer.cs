@@ -1,36 +1,38 @@
+using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 
 public class Timer : MonoBehaviour
 {
     [SerializeField] private float _timePause = 0.5f;
     [SerializeField] private float _timer = 0f;
-    [SerializeField] private TextMeshProUGUI _text;
+    [SerializeField] private InputReader _inputReader;
 
-    private readonly int _onOrTurnOffClick = 0;
-    private Coroutine  _resultTimer;
+    public event Action<float> ChangeTime;
+    private Coroutine _resultTimer;
 
-    private void Update()
+    public void OnEnable()
     {
-        OnOrTurnOff();
+        _inputReader.Click += StartClick;
     }
 
-    private void OnOrTurnOff()
+    public void OnDisable()
     {
-        if(Input.GetMouseButtonDown(_onOrTurnOffClick))
+        _inputReader.Click -= StartClick;
+    }
+    public void StartClick()
+    {
+        if(_resultTimer == null)
         {
-            if(_resultTimer == null)
-            {
-                _resultTimer = StartCoroutine(Secundamer());
-            }
-            else
-            {
-                StopCoroutine(_resultTimer);
-                _resultTimer = null;
-            }
+            _resultTimer = StartCoroutine(Secundamer());
+        }
+        else
+        {
+            StopCoroutine(_resultTimer);
+            _resultTimer = null;
         }
     }
+
     public IEnumerator Secundamer()
     {
         WaitForSeconds waitTimer = new WaitForSeconds(_timePause);
@@ -40,8 +42,7 @@ public class Timer : MonoBehaviour
              yield return waitTimer;
              float timerPlus = 1f;
              _timer += timerPlus;
-             _text.text = _timer.ToString();
-             Debug.Log("Добавил 1 секунду за время 0.5 сек"); 
+             ChangeTime?.Invoke(_timer);
         }
-    }
+    }         
 }
